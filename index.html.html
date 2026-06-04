@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1A1A2E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SK Beans">
+<title>Streamkar Beans</title>
+
+<link rel="manifest" id="manifest-placeholder">
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0F172A;--bg2:#1E293B;--bg3:#334155;
+    --text:#F8FAFC;--text2:#94A3B8;--text3:#64748B;
+    --gold:#FFD700;--gold2:#FFC200;
+    --green:#22C55E;--green-bg:#052e16;
+    --warn:#F59E0B;--warn-bg:#2d1f00;
+    --border:#334155;--border2:#475569;
+    --radius:12px;--radius-sm:8px;
+  }
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.5;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;min-height:100vh}
+  .app{flex:1;display:flex;flex-direction:column;max-width:480px;margin:0 auto;width:100%;padding:0 0 80px}
+
+  /* Header */
+  .header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--border)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-icon{width:36px;height:36px}
+  .brand-name{font-size:15px;font-weight:600;color:var(--text)}
+  .brand-sub{font-size:11px;color:var(--text2)}
+  .icon-btn{background:none;border:1px solid var(--border2);border-radius:var(--radius-sm);width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2)}
+  .icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* Nav tabs */
+  .nav{display:flex;background:var(--bg);border-top:1px solid var(--border);position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:10}
+  .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 12px;background:none;border:none;cursor:pointer;color:var(--text3);font-size:10px;font-weight:500;transition:color 0.15s}
+  .nav-btn.active{color:var(--gold)}
+  .nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* Content */
+  .view{display:none;padding:16px;animation:fadein 0.15s ease}
+  .view.active{display:block}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Tab toggle */
+  .tab-row{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border-radius:var(--radius);padding:3px;margin-bottom:16px;border:1px solid var(--border)}
+  .tab-btn{padding:9px;font-size:13px;font-weight:500;border:none;background:none;color:var(--text2);cursor:pointer;border-radius:10px;transition:background 0.15s,color 0.15s;display:flex;align-items:center;justify-content:center;gap:6px}
+  .tab-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tab-btn.active{background:var(--bg3);color:var(--text)}
+
+  /* Input */
+  .field-label{font-size:12px;color:var(--text2);margin-bottom:6px}
+  .big-input{width:100%;font-size:24px;font-weight:600;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;color:var(--text);outline:none;-webkit-appearance:none}
+  .big-input:focus{border-color:var(--gold)}
+
+  /* Presets */
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+  .preset{font-size:12px;padding:5px 12px;border:1px solid var(--border2);border-radius:20px;background:none;color:var(--text2);cursor:pointer;transition:all 0.15s}
+  .preset:active{background:var(--bg2);color:var(--gold);border-color:var(--gold)}
+
+  /* Result card */
+  .result-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:12px}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .metric{background:var(--bg3);border-radius:var(--radius-sm);padding:10px 12px}
+  .metric-label{font-size:11px;color:var(--text2);margin-bottom:3px}
+  .metric-val{font-size:20px;font-weight:600;color:var(--text);line-height:1.2}
+  .metric-val.green{color:var(--green)}
+  .breakdown{border-top:1px solid var(--border);padding-top:10px;margin-bottom:12px}
+  .bd-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0}
+  .bd-key{color:var(--text2)}
+  .bd-val{color:var(--text);font-weight:500}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+  .badge-green{background:var(--green-bg);color:var(--green)}
+  .badge-warn{background:var(--warn-bg);color:var(--warn)}
+
+  /* Buttons */
+  .copy-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;font-size:13px;font-weight:500;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all 0.15s;width:100%}
+  .btn:active{opacity:0.7;transform:scale(0.98)}
+  .btn.copied{color:var(--green);border-color:var(--green)}
+  .btn-wa{width:100%;margin-top:8px;background:none;border:1px solid #25D366;color:#25D366}
+  .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* Tier info */
+  .tier-info{margin-top:10px;font-size:12px;color:var(--text2);background:var(--bg2);border-radius:var(--radius-sm);padding:9px 11px;border:1px solid var(--border);line-height:1.5}
+
+  /* History */
+  .monthly-box{background:var(--bg2);border-radius:var(--radius);padding:14px;margin-bottom:14px;border:1px solid var(--border)}
+  .monthly-title{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:10px}
+  .monthly-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .monthly-metric{background:var(--bg3);border-radius:var(--radius-sm);padding:8px 10px}
+  .monthly-label{font-size:10px;color:var(--text2);margin-bottom:2px}
+  .monthly-val{font-size:15px;font-weight:600;color:var(--text)}
+  .monthly-val.green{color:var(--green)}
+  .history-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .section-title{font-size:13px;font-weight:600;color:var(--text)}
+  .clear-btn{font-size:12px;color:var(--text3);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px}
+  .clear-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .history-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px}
+  .h-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .h-amt{font-size:14px;font-weight:600;color:var(--text)}
+  .h-time{font-size:11px;color:var(--text3)}
+  .h-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .h-cell-label{font-size:10px;color:var(--text2)}
+  .h-cell-val{font-size:12px;font-weight:500;color:var(--text)}
+  .h-cell-val.green{color:var(--green)}
+  .empty{text-align:center;padding:40px 0;color:var(--text3);font-size:13px}
+  .empty svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 10px;opacity:0.5}
+
+  /* Slabs */
+  .slab-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .slab-table{width:100%;border-collapse:collapse;font-size:13px}
+  .slab-table th{font-size:11px;font-weight:500;color:var(--text2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--bg3)}
+  .slab-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+  .slab-table tr:last-child td{border-bottom:none}
+  .slab-table tr.active-slab td{background:#14261a;color:var(--green)}
+  .slab-note{font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5}
+
+  /* Settings */
+  .settings-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
+  .settings-row{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid var(--border)}
+  .settings-row:last-child{border-bottom:none}
+  .settings-label{font-size:14px;color:var(--text);font-weight:500}
+  .settings-sub{font-size:11px;color:var(--text2);margin-top:1px}
+  .settings-input{width:88px;font-size:15px;font-weight:600;text-align:right;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:6px 10px;color:var(--gold);outline:none}
+  .save-btn{width:100%;padding:13px;font-size:14px;font-weight:600;background:var(--gold);color:#1A1A2E;border:none;border-radius:var(--radius);cursor:pointer;transition:opacity 0.15s}
+  .save-btn:active{opacity:0.85}
+  .saved-msg{font-size:12px;color:var(--green);text-align:center;margin-top:8px;height:16px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+        <rect width="96" height="96" rx="22" fill="#1A1A2E"/>
+        <circle cx="48" cy="45" r="28" fill="none" stroke="#FFD700" stroke-width="3"/>
+        <circle cx="48" cy="45" r="20" fill="#FFD700"/>
+        <text x="48" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="#1A1A2E" font-family="monospace">BEANS</text>
+        <text x="48" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1A1A2E" font-family="Georgia,serif">₹</text>
+        <text x="25" y="80" text-anchor="middle" font-size="7" fill="#FFD700" font-family="monospace" opacity="0.7">S</text>
+        <text x="48" y="80" text-anchor="middle" font-size="7" fill="#FFD700" font-family="monospace" opacity="0.7">K</text>
+        <text x="71" y="80" text-anchor="middle" font-size="7" fill="#FFD700" font-family="monospace" opacity="0.7">IN</text>
+      </svg>
+      <div>
+        <div class="brand-name">Streamkar Beans</div>
+        <div class="brand-sub">Offline recharge calculator</div>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="showView('settings')" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <!-- Calculator view -->
+  <div class="view active" id="view-calc">
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-inr" onclick="switchTab('inr')">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M12 3v18M8 21h8"/></svg> INR → Beans
+      </button>
+      <button class="tab-btn" id="tab-beans" onclick="switchTab('beans')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg> Beans → INR
+      </button>
+    </div>
+    <div id="panel-inr">
+      <div class="field-label">Enter amount in INR</div>
+      <input class="big-input" type="number" inputmode="numeric" id="inr-input" placeholder="0" oninput="calcInr()">
+      <div class="presets">
+        <button class="preset" onclick="setInr(500)">₹500</button>
+        <button class="preset" onclick="setInr(1000)">₹1K</button>
+        <button class="preset" onclick="setInr(2000)">₹2K</button>
+        <button class="preset" onclick="setInr(5000)">₹5K</button>
+        <button class="preset" onclick="setInr(10000)">₹10K</button>
+        <button class="preset" onclick="setInr(25000)">₹25K</button>
+        <button class="preset" onclick="setInr(50000)">₹50K</button>
+      </div>
+      <div id="inr-result"></div>
+    </div>
+    <div id="panel-beans" style="display:none">
+      <div class="field-label">Enter number of beans</div>
+      <input class="big-input" type="number" inputmode="numeric" id="beans-input" placeholder="0" oninput="calcBeans()">
+      <div id="beans-result"></div>
+    </div>
+  </div>
+
+  <!-- History view -->
+  <div class="view" id="view-history">
+    <div id="monthly-block"></div>
+    <div class="history-header">
+      <div class="section-title">Recent transactions</div>
+      <button class="clear-btn" onclick="clearHistory()">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        Clear
+      </button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- Slabs view -->
+  <div class="view" id="view-slabs">
+    <div class="slab-card">
+      <table class="slab-table">
+        <thead><tr><th>INR range</th><th>Bonus</th><th>Net profit</th></tr></thead>
+        <tbody id="slab-tbody"></tbody>
+      </table>
+    </div>
+    <div class="slab-note">Highlighted row = active tier. Net profit = commission% − bonus%.</div>
+  </div>
+
+  <!-- Settings view -->
+  <div class="view" id="view-settings">
+    <div class="settings-card">
+      <div class="settings-row">
+        <div><div class="settings-label">Buy rate</div><div class="settings-sub">INR per USD you pay Streamkar</div></div>
+        <input class="settings-input" type="number" id="s-buy" value="82">
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Sell rate</div><div class="settings-sub">INR per USD you charge customer</div></div>
+        <input class="settings-input" type="number" id="s-sell" value="82">
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Commission %</div><div class="settings-sub">Monthly % Streamkar pays you</div></div>
+        <input class="settings-input" type="number" id="s-commission" value="6" step="0.1">
+      </div>
+    </div>
+    <button class="save-btn" onclick="saveSettings()">Save settings</button>
+    <div class="saved-msg" id="saved-msg"></div>
+  </div>
+
+</div>
+
+<!-- Bottom nav -->
+<nav class="nav">
+  <button class="nav-btn active" id="nav-calc" onclick="showView('calc')">
+    <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+    Calc
+  </button>
+  <button class="nav-btn" id="nav-history" onclick="showView('history')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    History
+  </button>
+  <button class="nav-btn" id="nav-slabs" onclick="showView('slabs')">
+    <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    Slabs
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="showView('settings')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<script>
+const EXCEPTIONS={500:48700,1000:97500,2000:195000,3000:292600,4000:390200,5000:487800,6000:585300,8200:812000,10000:990200,16400:1632000,20000:1990200,25000:2512000};
+
+function loadSettings(){try{return JSON.parse(localStorage.getItem('sk_cfg'))||{buy:82,sell:82,commission:6};}catch(e){return{buy:82,sell:82,commission:6};}}
+function getSettings(){return{buy:parseFloat(document.getElementById('s-buy').value)||82,sell:parseFloat(document.getElementById('s-sell').value)||82,commission:parseFloat(document.getElementById('s-commission').value)||6};}
+function initSettings(){const s=loadSettings();document.getElementById('s-buy').value=s.buy;document.getElementById('s-sell').value=s.sell;document.getElementById('s-commission').value=s.commission;}
+function saveSettings(){const s=getSettings();try{localStorage.setItem('sk_cfg',JSON.stringify(s));}catch(e){}const el=document.getElementById('saved-msg');el.textContent='Settings saved';setTimeout(()=>el.textContent='',2500);calcInr();renderSlabs(0);}
+
+function getBonus(inr){if(inr<8200)return 0;if(inr<10000)return 1.5;if(inr<25000)return 2;return 3;}
+function beansFromINR(inr){const{sell}=getSettings();if(EXCEPTIONS[inr]!==undefined)return{total:EXCEPTIONS[inr],base:EXCEPTIONS[inr],extra:0,bonusPct:getBonus(inr),isException:true};const base=Math.floor(inr/sell*8000);const bonusPct=getBonus(inr);const extra=Math.floor(base*bonusPct/100);return{base,extra,bonusPct,total:base+extra,isException:false};}
+function profitCalc(inr){const{commission}=getSettings();const bonusPct=getBonus(inr);const netPct=commission-bonusPct;return{netPct,profitINR:inr*netPct/100,bonusPct,commission};}
+
+function fmt(n){return Math.round(n).toLocaleString('en-IN');}
+function fmtD(n,d){return parseFloat(n.toFixed(d)).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});}
+
+function renderResult(inr,elId,saveHist){
+  const r=beansFromINR(inr);const p=profitCalc(inr);
+  const el=document.getElementById(elId);
+  const bonusBadge=r.bonusPct>0?`<span class="badge badge-green">+${r.bonusPct}% bonus</span>`:`<span class="badge badge-warn">no bonus</span>`;
+  el.innerHTML=`<div class="result-card">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Total beans</div><div class="metric-val">${fmt(r.total)}</div></div>
+      <div class="metric"><div class="metric-label">Net profit</div><div class="metric-val green">₹${fmt(p.profitINR)}</div></div>
+      <div class="metric"><div class="metric-label">Profit %</div><div class="metric-val green">${fmtD(p.netPct,1)}%</div></div>
+      <div class="metric"><div class="metric-label">Bonus tier</div><div class="metric-val" style="font-size:13px;padding-top:2px">${bonusBadge}</div></div>
+    </div>
+    <div class="breakdown">
+      ${!r.isException?`<div class="bd-row"><span class="bd-key">Base beans</span><span class="bd-val">${fmt(r.base)}</span></div>`:''}
+      ${r.extra>0?`<div class="bd-row"><span class="bd-key">Extra beans (${r.bonusPct}%)</span><span class="bd-val">+${fmt(r.extra)}</span></div>`:''}
+      <div class="bd-row"><span class="bd-key">Commission</span><span class="bd-val">${fmtD(p.commission,1)}%</span></div>
+      <div class="bd-row"><span class="bd-key">Bonus given</span><span class="bd-val">${fmtD(p.bonusPct,1)}%</span></div>
+      <div class="bd-row"><span class="bd-key">Net profit %</span><span class="bd-val">${fmtD(p.netPct,1)}%</span></div>
+    </div>
+    <div class="copy-row">
+      <button class="btn" id="cp-beans" onclick="copyVal('${r.total}','cp-beans','Beans')">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy beans
+      </button>
+      <button class="btn" id="cp-inr" onclick="copyVal('${inr}','cp-inr','INR')">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy INR
+      </button>
+    </div>
+    <button class="btn btn-wa" onclick="shareWA(${inr},${r.total})">
+      <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Copy WhatsApp message
+    </button>
+  </div>
+  <div class="tier-info">${getTierStr(inr,p.netPct)}</div>`;
+  if(saveHist)addToHistory(inr,r.total,p.profitINR,p.netPct);
+  renderSlabs(inr);
+}
+
+function calcInr(){const v=parseFloat(document.getElementById('inr-input').value);if(!v||v<=0){document.getElementById('inr-result').innerHTML='';return;}renderResult(v,'inr-result',false);}
+function setInr(v){document.getElementById('inr-input').value=v;renderResult(v,'inr-result',true);}
+
+function calcBeans(){
+  const beans=parseFloat(document.getElementById('beans-input').value);
+  const el=document.getElementById('beans-result');
+  if(!beans||beans<=0){el.innerHTML='';return;}
+  const{sell,commission}=getSettings();
+  const tiers=[{bonus:3,min:25000},{bonus:2,min:10000},{bonus:1.5,min:8200},{bonus:0,min:1}];
+  let res=null;
+  for(const t of tiers){const inr=beans/((8000/sell)*(1+t.bonus/100));if(inr>=t.min){res={inr,bonus:t.bonus};break;}}
+  if(!res)res={inr:beans/(8000/sell),bonus:0};
+  const netPct=commission-res.bonus;const profitINR=res.inr*netPct/100;
+  el.innerHTML=`<div class="result-card">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Approx INR</div><div class="metric-val">₹${fmt(res.inr)}</div></div>
+      <div class="metric"><div class="metric-label">Net profit</div><div class="metric-val green">₹${fmt(profitINR)}</div></div>
+      <div class="metric"><div class="metric-label">Profit %</div><div class="metric-val green">${fmtD(netPct,1)}%</div></div>
+      <div class="metric"><div class="metric-label">Bonus tier</div><div class="metric-val" style="font-size:13px;padding-top:2px">${res.bonus>0?`<span class="badge badge-green">+${res.bonus}%</span>`:`<span class="badge badge-warn">no bonus</span>`}</div></div>
+    </div>
+    <div class="copy-row">
+      <button class="btn" id="cp2-beans" onclick="copyVal('${Math.round(beans)}','cp2-beans','Beans')">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy beans
+      </button>
+      <button class="btn" id="cp2-inr" onclick="copyVal('${Math.round(res.inr)}','cp2-inr','INR')">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy INR
+      </button>
+    </div>
+    <button class="btn btn-wa" onclick="shareWA(${Math.round(res.inr)},${Math.round(beans)})">
+      <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Copy WhatsApp message
+    </button>
+  </div>`;
+}
+
+function shareWA(inr,beans){
+  const msg=`Streamkar recharge\nAmount: ₹${fmt(inr)}\nBeans: ${fmt(beans)}`;
+  try{navigator.clipboard.writeText(msg);}catch(e){}
+  const btn=event.currentTarget;const orig=btn.innerHTML;
+  btn.textContent='Copied!';
+  setTimeout(()=>btn.innerHTML=orig,2000);
+}
+
+function copyVal(val,btnId,label){
+  try{navigator.clipboard.writeText(val);}catch(e){}
+  const btn=document.getElementById(btnId);if(!btn)return;
+  btn.classList.add('copied');btn.textContent='Copied!';
+  setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML=`<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy ${label}`;},1800);
+}
+
+function getTierStr(inr,netPct){
+  const{commission}=getSettings();
+  if(inr<8200)return`No bonus — full ${fmtD(commission,1)}% profit. Top up ₹${fmt(8200-inr)} more for 1.5% bonus.`;
+  if(inr<10000)return`1.5% bonus tier — ${fmtD(netPct,1)}% net profit. ₹${fmt(10000-inr)} more unlocks 2% bonus.`;
+  if(inr<25000)return`2% bonus tier — ${fmtD(netPct,1)}% net profit. ₹${fmt(25000-inr)} more unlocks 3% bonus.`;
+  return`3% bonus tier — ${fmtD(netPct,1)}% net profit. Maximum tier reached.`;
+}
+
+function loadHistory(){try{return JSON.parse(localStorage.getItem('sk_hist'))||[];}catch(e){return[];}}
+function addToHistory(inr,beans,profit,netPct){
+  const h=loadHistory();h.unshift({inr,beans,profit,netPct,ts:Date.now()});
+  if(h.length>100)h.pop();
+  try{localStorage.setItem('sk_hist',JSON.stringify(h));}catch(e){}
+}
+function clearHistory(){try{localStorage.removeItem('sk_hist');}catch(e){}renderHistory();}
+
+function renderHistory(){
+  const h=loadHistory();
+  const el=document.getElementById('history-list');
+  const sb=document.getElementById('monthly-block');
+  if(!h.length){
+    el.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>No transactions yet. Use the calculator to log entries.</div>`;
+    sb.innerHTML='';return;
+  }
+  const now=new Date();const ms=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const mtx=h.filter(x=>x.ts>=ms);
+  const tINR=mtx.reduce((a,x)=>a+x.inr,0);
+  const tProfit=mtx.reduce((a,x)=>a+x.profit,0);
+  const tBeans=mtx.reduce((a,x)=>a+x.beans,0);
+  sb.innerHTML=`<div class="monthly-box">
+    <div class="monthly-title">This month · ${mtx.length} transaction${mtx.length!==1?'s':''}</div>
+    <div class="monthly-grid">
+      <div class="monthly-metric"><div class="monthly-label">Total sales</div><div class="monthly-val">₹${fmt(tINR)}</div></div>
+      <div class="monthly-metric"><div class="monthly-label">Est. profit</div><div class="monthly-val green">₹${fmt(tProfit)}</div></div>
+      <div class="monthly-metric"><div class="monthly-label">Beans issued</div><div class="monthly-val">${fmt(tBeans)}</div></div>
+      <div class="monthly-metric"><div class="monthly-label">Avg margin</div><div class="monthly-val green">${tINR>0?fmtD(tProfit/tINR*100,1):0}%</div></div>
+    </div>
+  </div>`;
+  el.innerHTML=h.slice(0,30).map(x=>{
+    const d=new Date(x.ts);
+    const ds=d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    return`<div class="history-item">
+      <div class="h-top"><span class="h-amt">₹${fmt(x.inr)}</span><span class="h-time">${ds}</span></div>
+      <div class="h-grid">
+        <div><div class="h-cell-label">Beans</div><div class="h-cell-val">${fmt(x.beans)}</div></div>
+        <div><div class="h-cell-label">Profit</div><div class="h-cell-val green">₹${fmt(x.profit)} (${fmtD(x.netPct,1)}%)</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSlabs(activeInr){
+  const{commission}=getSettings();
+  const slabs=[{l:'₹0 – ₹8,199',b:0,mn:0,mx:8199},{l:'₹8,200 – ₹9,999',b:1.5,mn:8200,mx:9999},{l:'₹10,000 – ₹24,999',b:2,mn:10000,mx:24999},{l:'₹25,000+',b:3,mn:25000,mx:Infinity}];
+  document.getElementById('slab-tbody').innerHTML=slabs.map(s=>{
+    const net=commission-s.b;
+    const active=activeInr>=s.mn&&activeInr<=s.mx?'active-slab':'';
+    return`<tr class="${active}"><td>${s.l}</td><td>${s.b>0?s.b+'%':'none'}</td><td>${fmtD(net,1)}%</td></tr>`;
+  }).join('');
+}
+
+function showView(v){
+  ['calc','history','slabs','settings'].forEach(n=>{
+    document.getElementById('view-'+n).classList.toggle('active',n===v);
+    const t=document.getElementById('nav-'+n);
+    if(t)t.classList.toggle('active',n===v);
+  });
+  if(v==='history')renderHistory();
+  if(v==='slabs')renderSlabs(parseFloat(document.getElementById('inr-input').value)||0);
+}
+
+function switchTab(tab){
+  document.getElementById('panel-inr').style.display=tab==='inr'?'':'none';
+  document.getElementById('panel-beans').style.display=tab==='beans'?'':'none';
+  document.getElementById('tab-inr').classList.toggle('active',tab==='inr');
+  document.getElementById('tab-beans').classList.toggle('active',tab==='beans');
+}
+
+// PWA manifest inline
+const iconSvg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect width='96' height='96' rx='22' fill='%231A1A2E'/><circle cx='48' cy='45' r='28' fill='none' stroke='%23FFD700' stroke-width='3'/><circle cx='48' cy='45' r='20' fill='%23FFD700'/><text x='48' y='38' text-anchor='middle' font-size='8' font-weight='700' fill='%231A1A2E' font-family='monospace'>BEANS</text><text x='48' y='52' text-anchor='middle' font-size='13' font-weight='700' fill='%231A1A2E' font-family='Georgia,serif'>&#8377;</text></svg>`;
+const manifest={name:'Streamkar Beans',short_name:'SK Beans',description:'Offline recharge beans calculator',start_url:'.',display:'standalone',background_color:'#0F172A',theme_color:'#1A1A2E',orientation:'portrait',icons:[{src:`data:image/svg+xml,${iconSvg}`,sizes:'any',type:'image/svg+xml'}]};
+const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+document.getElementById('manifest-placeholder').href=URL.createObjectURL(blob);
+
+// Service worker for offline
+if('serviceWorker' in navigator){
+  const sw=`const C='sk-v1';const A=['./'];self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+  const swBlob=new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+}
+
+initSettings();
+renderSlabs(0);
+renderHistory();
+</script>
+</body>
+</html>
