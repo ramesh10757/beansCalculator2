@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="SK Beans">
 <title>SK Beans</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon192.png">
+<link rel="apple-touch-icon" href="icon192.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0F172A;--bg2:#1E293B;--bg3:#334155;--text:#F8FAFC;--text2:#94A3B8;--text3:#64748B;--gold:#FFD700;--green:#22C55E;--green-bg:#052e16;--warn:#F59E0B;--warn-bg:#2d1f00;--border:#334155;--border2:#475569;--radius:12px;--radius-sm:8px}
@@ -37,6 +39,7 @@ body{display:flex;flex-direction:column;min-height:100vh}
 .field-label{font-size:12px;color:var(--text2);margin-bottom:6px}
 .big-input{width:100%;font-size:24px;font-weight:600;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;color:var(--text);outline:none;-webkit-appearance:none}
 .big-input:focus{border-color:var(--gold)}
+.mid-input{font-size:17px;padding:10px 14px;margin-bottom:4px}
 .presets{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
 .preset{font-size:12px;padding:5px 12px;border:1px solid var(--border2);border-radius:20px;background:none;color:var(--text2);cursor:pointer;transition:all 0.15s}
 .preset:active{background:var(--bg2);color:var(--gold);border-color:var(--gold)}
@@ -46,6 +49,7 @@ body{display:flex;flex-direction:column;min-height:100vh}
 .metric-label{font-size:11px;color:var(--text2);margin-bottom:3px}
 .metric-val{font-size:20px;font-weight:600;color:var(--text);line-height:1.2}
 .metric-val.green{color:var(--green)}
+.metric-sub{font-size:10px;color:var(--text2);margin-top:2px}
 .breakdown{border-top:1px solid var(--border);padding-top:10px;margin-bottom:12px}
 .bd-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0}
 .bd-key{color:var(--text2)}
@@ -83,8 +87,8 @@ body{display:flex;flex-direction:column;min-height:100vh}
 .empty svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 10px;opacity:0.5}
 .slab-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .slab-table{width:100%;border-collapse:collapse;font-size:13px}
-.slab-table th{font-size:11px;font-weight:500;color:var(--text2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--bg3)}
-.slab-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+.slab-table th{font-size:10px;font-weight:500;color:var(--text2);text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);background:var(--bg3)}
+.slab-table td{font-size:12px;padding:10px 8px;border-bottom:1px solid var(--border);color:var(--text)}
 .slab-table tr:last-child td{border-bottom:none}
 .slab-table tr.active-slab td{background:#14261a;color:var(--green)}
 .slab-note{font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5}
@@ -146,7 +150,7 @@ body{display:flex;flex-direction:column;min-height:100vh}
     </div>
     <div id="panel-inr">
       <div class="field-label">Enter amount in INR</div>
-      <input class="big-input" type="number" inputmode="numeric" id="inr-input" placeholder="0" oninput="calcInr()">
+      <input class="big-input" type="number" inputmode="numeric" id="inr-input" placeholder="0" oninput="onInrChange()">
       <div class="presets">
         <button class="preset" onclick="setInr(500)">₹500</button>
         <button class="preset" onclick="setInr(1000)">₹1K</button>
@@ -156,6 +160,8 @@ body{display:flex;flex-direction:column;min-height:100vh}
         <button class="preset" onclick="setInr(25000)">₹25K</button>
         <button class="preset" onclick="setInr(50000)">₹50K</button>
       </div>
+      <div class="field-label">Actual beans sold <span style="color:var(--text3)">(optional)</span></div>
+      <input class="big-input mid-input" type="number" inputmode="numeric" id="actual-input" placeholder="Blank = standard beans" oninput="calcInr()">
       <div id="inr-result"></div>
     </div>
     <div id="panel-beans" style="display:none">
@@ -179,26 +185,30 @@ body{display:flex;flex-direction:column;min-height:100vh}
   <div class="view" id="view-slabs">
     <div class="slab-card">
       <table class="slab-table">
-        <thead><tr><th>INR range</th><th>Bonus</th><th>Net profit</th></tr></thead>
+        <thead><tr><th>INR range</th><th>Bonus</th><th>Instant</th><th>Post-sale</th><th>Total</th></tr></thead>
         <tbody id="slab-tbody"></tbody>
       </table>
     </div>
-    <div class="slab-note">Highlighted = your current tier. Net profit = commission% − bonus%.</div>
+    <div class="slab-note">Highlighted = your current tier. Instant = sale − purchase cost of beans given. Post-sale = rebate on beans sold, credited later. Fixed-chart amounts use their actual beans, so may differ slightly.</div>
   </div>
 
   <div class="view" id="view-settings">
     <div class="settings-card">
       <div class="settings-row">
         <div><div class="settings-label">Buy rate</div><div class="settings-sub">INR per USD you pay Streamkar</div></div>
-        <input class="settings-input" type="number" id="s-buy" value="82">
+        <input class="settings-input" type="number" id="s-buy" value="80" step="0.01">
       </div>
       <div class="settings-row">
         <div><div class="settings-label">Sell rate</div><div class="settings-sub">INR per USD you charge customer</div></div>
-        <input class="settings-input" type="number" id="s-sell" value="82">
+        <input class="settings-input" type="number" id="s-sell" value="82" step="0.01">
       </div>
       <div class="settings-row">
-        <div><div class="settings-label">Commission %</div><div class="settings-sub">Monthly % Streamkar pays you</div></div>
-        <input class="settings-input" type="number" id="s-commission" value="6" step="0.1">
+        <div><div class="settings-label">Purchase bonus %</div><div class="settings-sub">Extra beans Streamkar gives when you buy</div></div>
+        <input class="settings-input" type="number" id="s-pbonus" value="3" step="0.1">
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Post-sale rebate %</div><div class="settings-sub">Beans back on total sold (monthly/quarterly)</div></div>
+        <input class="settings-input" type="number" id="s-rebate" value="3" step="0.1">
       </div>
     </div>
     <button class="save-btn" onclick="saveSettings()">Save settings</button>
@@ -246,69 +256,117 @@ function installApp(){
 }
 function dismissInstall(){document.getElementById('install-banner').classList.remove('show');}
 
-function loadSettings(){try{return JSON.parse(localStorage.getItem('sk_cfg'))||{buy:82,sell:82,commission:6};}catch(e){return{buy:82,sell:82,commission:6};}}
-function getSettings(){return{buy:parseFloat(document.getElementById('s-buy').value)||82,sell:parseFloat(document.getElementById('s-sell').value)||82,commission:parseFloat(document.getElementById('s-commission').value)||6};}
-function initSettings(){const s=loadSettings();document.getElementById('s-buy').value=s.buy;document.getElementById('s-sell').value=s.sell;document.getElementById('s-commission').value=s.commission;}
-function saveSettings(){const s=getSettings();try{localStorage.setItem('sk_cfg',JSON.stringify(s));}catch(e){}const el=document.getElementById('saved-msg');el.textContent='Settings saved';setTimeout(()=>el.textContent='',2500);calcInr();renderSlabs(0);}
+const DEF={buy:80,sell:82,pbonus:3,rebate:3};
+function loadSettings(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem('sk_cfg2')));}catch(e){return Object.assign({},DEF);}}
+function num(id,d){const v=parseFloat(document.getElementById(id).value);return isNaN(v)?d:v;}
+function getSettings(){return{buy:num('s-buy',DEF.buy)||DEF.buy,sell:num('s-sell',DEF.sell)||DEF.sell,pbonus:num('s-pbonus',DEF.pbonus),rebate:num('s-rebate',DEF.rebate)};}
+function initSettings(){const s=loadSettings();document.getElementById('s-buy').value=s.buy;document.getElementById('s-sell').value=s.sell;document.getElementById('s-pbonus').value=s.pbonus;document.getElementById('s-rebate').value=s.rebate;}
+function saveSettings(){const s=getSettings();try{localStorage.setItem('sk_cfg2',JSON.stringify(s));}catch(e){}const el=document.getElementById('saved-msg');el.textContent='Settings saved';setTimeout(()=>el.textContent='',2500);calcInr();calcBeans();renderSlabs(0);}
 
 function getBonus(inr){if(inr<8200)return 0;if(inr<10000)return 1.5;if(inr<25000)return 2;return 3;}
-function beansFromINR(inr){const{sell}=getSettings();if(EXCEPTIONS[inr]!==undefined)return{total:EXCEPTIONS[inr],base:EXCEPTIONS[inr],extra:0,bonusPct:getBonus(inr),isException:true};const base=Math.floor(inr/sell*8000);const bonusPct=getBonus(inr);const extra=Math.floor(base*bonusPct/100);return{base,extra,bonusPct,total:base+extra,isException:false};}
-function profitCalc(inr){const{commission}=getSettings();const bonusPct=getBonus(inr);const netPct=commission-bonusPct;return{netPct,profitINR:inr*netPct/100,bonusPct,commission};}
+function r100(n){return Math.floor((n+1e-6)/100)*100;}
+function beansFromINR(inr){
+  const{sell}=getSettings();const bonusPct=getBonus(inr);
+  if(EXCEPTIONS[inr]!==undefined)return{total:EXCEPTIONS[inr],base:EXCEPTIONS[inr],extra:0,bonusPct,isException:true};
+  const total=r100(inr/sell*8000*(1+bonusPct/100));
+  const base=Math.min(r100(inr/sell*8000),total);
+  return{base,extra:total-base,bonusPct,total,isException:false};
+}
+// Cost (INR) of ONE bean at purchase, before the post-sale rebate
+function costRaw(){const{buy,pbonus}=getSettings();return buy/(8000*(1+pbonus/100));}
+// Net cost per bean after the post-sale rebate
+function costPerBean(){return costRaw()*(1-getSettings().rebate/100);}
+// instant = sale - purchase cost of beans given; rebate = beans returned post-sale (valued at cost)
+function profitCalc(inr,beansGiven){
+  const{rebate}=getSettings();const bonusPct=getBonus(inr);
+  const c0=costRaw();const instant=inr-beansGiven*c0;const rebateINR=beansGiven*c0*rebate/100;
+  const profitINR=instant+rebateINR;
+  const pct=x=>inr>0?x/inr*100:0;
+  return{bonusPct,cost:inr-profitINR,instant,rebateINR,profitINR,netPct:pct(profitINR),instPct:pct(instant),rebPct:pct(rebateINR)};
+}
+// Standard-formula profit % per slab (no fixed-chart exceptions)
+function slabProfit(bonus){const{sell}=getSettings();const k=(8000/sell)*(1+bonus/100)*costRaw();const inst=(1-k)*100;const tot=(1-k*(1-getSettings().rebate/100))*100;return{inst,reb:tot-inst,tot};}
 function fmt(n){return Math.round(n).toLocaleString('en-IN');}
 function fmtD(n,d){return parseFloat(n.toFixed(d)).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});}
 
-function renderResult(inr,elId,saveHist){
-  const r=beansFromINR(inr);const p=profitCalc(inr);
+function getSold(inr){
+  const r=beansFromINR(inr);
+  const av=parseFloat(document.getElementById('actual-input').value);
+  const has=av>0;
+  return{r,has,sold:has?Math.round(av):r.total};
+}
+function renderResult(inr,elId){
+  const{r,has,sold}=getSold(inr);
+  const p=profitCalc(inr,sold);const pStd=profitCalc(inr,r.total);
+  const diff=sold-r.total;const dp=p.profitINR-pStd.profitINR;
+  const rb=getSettings().rebate;
   const el=document.getElementById(elId);
   const bb=r.bonusPct>0?`<span class="badge badge-green">+${r.bonusPct}% bonus</span>`:`<span class="badge badge-warn">no bonus</span>`;
+  const col=n=>n<0?'var(--warn)':'var(--green)';
+  const actualRows=has?`
+      <div class="bd-row"><span class="bd-key">Standard beans</span><span class="bd-val">${fmt(r.total)}</span></div>
+      <div class="bd-row"><span class="bd-key">${diff>0?'Extra given':'Given less'}</span><span class="bd-val" style="color:${diff>0?'var(--warn)':'var(--green)'}">${diff>0?'+':diff<0?'−':''}${fmt(Math.abs(diff))}</span></div>
+      <div class="bd-row"><span class="bd-key">Profit vs standard</span><span class="bd-val" style="color:${col(dp)}">${dp<0?'−':'+'}₹${fmt(Math.abs(dp))}</span></div>`:'';
   el.innerHTML=`<div class="result-card">
     <div class="metrics">
-      <div class="metric"><div class="metric-label">Total beans</div><div class="metric-val">${fmt(r.total)}</div></div>
-      <div class="metric"><div class="metric-label">Net profit</div><div class="metric-val green">₹${fmt(p.profitINR)}</div></div>
-      <div class="metric"><div class="metric-label">Profit %</div><div class="metric-val green">${fmtD(p.netPct,1)}%</div></div>
-      <div class="metric"><div class="metric-label">Bonus tier</div><div class="metric-val" style="font-size:13px;padding-top:2px">${bb}</div></div>
+      <div class="metric"><div class="metric-label">${has?'Beans sold':'Total beans'}</div><div class="metric-val">${fmt(sold)}</div></div>
+      <div class="metric"><div class="metric-label">Total profit</div><div class="metric-val green">₹${fmt(p.profitINR)}</div></div>
+      <div class="metric"><div class="metric-label">Instant profit</div><div class="metric-val green">₹${fmt(p.instant)}</div><div class="metric-sub">${fmtD(p.instPct,2)}% · in hand</div></div>
+      <div class="metric"><div class="metric-label">Post-sale ${fmtD(rb,1)}%</div><div class="metric-val" style="color:var(--gold)">₹${fmt(p.rebateINR)}</div><div class="metric-sub">${fmtD(p.rebPct,2)}% · later</div></div>
     </div>
     <div class="breakdown">
-      ${!r.isException?`<div class="bd-row"><span class="bd-key">Base beans</span><span class="bd-val">${fmt(r.base)}</span></div>`:''}
-      ${r.extra>0?`<div class="bd-row"><span class="bd-key">Extra beans (${r.bonusPct}%)</span><span class="bd-val">+${fmt(r.extra)}</span></div>`:''}
-      <div class="bd-row"><span class="bd-key">Commission</span><span class="bd-val">${fmtD(p.commission,1)}%</span></div>
-      <div class="bd-row"><span class="bd-key">Bonus given</span><span class="bd-val">${fmtD(p.bonusPct,1)}%</span></div>
-      <div class="bd-row"><span class="bd-key">Net profit %</span><span class="bd-val">${fmtD(p.netPct,1)}%</span></div>
+      ${!r.isException&&!has?`<div class="bd-row"><span class="bd-key">Base beans</span><span class="bd-val">${fmt(r.base)}</span></div>`:''}
+      ${r.extra>0&&!has?`<div class="bd-row"><span class="bd-key">Extra beans (${r.bonusPct}%)</span><span class="bd-val">+${fmt(r.extra)}</span></div>`:''}${actualRows}
+      <div class="bd-row"><span class="bd-key">Customer bonus</span><span class="bd-val">${bb}</span></div>
+      <div class="bd-row"><span class="bd-key">Purchase cost of beans</span><span class="bd-val">₹${fmt(inr-p.instant)}</span></div>
+      <div class="bd-row"><span class="bd-key">Total profit %</span><span class="bd-val">${fmtD(p.netPct,2)}%</span></div>
     </div>
     <div class="copy-row">
-      <button class="btn" id="cp-beans" onclick="copyVal('${r.total}','cp-beans','Beans')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy beans</button>
+      <button class="btn" id="cp-beans" onclick="copyVal('${sold}','cp-beans','Beans')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy beans</button>
       <button class="btn" id="cp-inr" onclick="copyVal('${inr}','cp-inr','INR')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy INR</button>
     </div>
-    <button class="btn btn-wa" onclick="shareWA(${inr},${r.total})"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Copy WhatsApp message</button>
+    <button class="btn btn-wa" onclick="shareWA(${inr},${sold})"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Copy WhatsApp message</button>
+    <button class="btn" id="log-btn" style="margin-top:8px" onclick="logSale(${inr})">Log this sale to history</button>
   </div>
   <div class="tier-info">${getTierStr(inr,p.netPct)}</div>`;
-  if(saveHist)addToHistory(inr,r.total,p.profitINR,p.netPct);
   renderSlabs(inr);
 }
-
-function calcInr(){const v=parseFloat(document.getElementById('inr-input').value);if(!v||v<=0){document.getElementById('inr-result').innerHTML='';return;}renderResult(v,'inr-result',false);}
-function setInr(v){document.getElementById('inr-input').value=v;renderResult(v,'inr-result',true);}
+function logSale(inr){
+  const{sold}=getSold(inr);const p=profitCalc(inr,sold);
+  addToHistory(inr,sold,p.profitINR,p.netPct,p.rebateINR);
+  const b=document.getElementById('log-btn');if(!b)return;
+  b.classList.add('copied');b.textContent='Logged ✓';
+  setTimeout(()=>{b.classList.remove('copied');b.textContent='Log this sale to history';},1800);
+}
+function onInrChange(){document.getElementById('actual-input').value='';calcInr();}
+function calcInr(){const v=parseFloat(document.getElementById('inr-input').value);if(!v||v<=0){document.getElementById('inr-result').innerHTML='';return;}renderResult(v,'inr-result');}
+function setInr(v){document.getElementById('inr-input').value=v;document.getElementById('actual-input').value='';renderResult(v,'inr-result');}
 
 function calcBeans(){
   const beans=parseFloat(document.getElementById('beans-input').value);
   const el=document.getElementById('beans-result');
   if(!beans||beans<=0){el.innerHTML='';return;}
-  const{sell,commission}=getSettings();
+  const{sell,rebate}=getSettings();
   const tiers=[{bonus:3,min:25000},{bonus:2,min:10000},{bonus:1.5,min:8200},{bonus:0,min:1}];
   let res=null;
   for(const t of tiers){const inr=beans/((8000/sell)*(1+t.bonus/100));if(inr>=t.min){res={inr,bonus:t.bonus};break;}}
   if(!res)res={inr:beans/(8000/sell),bonus:0};
-  const netPct=commission-res.bonus;const profitINR=res.inr*netPct/100;
+  const p=profitCalc(res.inr,beans);
+  const icon='<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   el.innerHTML=`<div class="result-card">
     <div class="metrics">
       <div class="metric"><div class="metric-label">Approx INR</div><div class="metric-val">₹${fmt(res.inr)}</div></div>
-      <div class="metric"><div class="metric-label">Net profit</div><div class="metric-val green">₹${fmt(profitINR)}</div></div>
-      <div class="metric"><div class="metric-label">Profit %</div><div class="metric-val green">${fmtD(netPct,1)}%</div></div>
-      <div class="metric"><div class="metric-label">Bonus tier</div><div class="metric-val" style="font-size:13px;padding-top:2px">${res.bonus>0?`<span class="badge badge-green">+${res.bonus}%</span>`:`<span class="badge badge-warn">no bonus</span>`}</div></div>
+      <div class="metric"><div class="metric-label">Total profit</div><div class="metric-val green">₹${fmt(p.profitINR)}</div></div>
+      <div class="metric"><div class="metric-label">Instant profit</div><div class="metric-val green">₹${fmt(p.instant)}</div><div class="metric-sub">${fmtD(p.instPct,2)}% · in hand</div></div>
+      <div class="metric"><div class="metric-label">Post-sale ${fmtD(rebate,1)}%</div><div class="metric-val" style="color:var(--gold)">₹${fmt(p.rebateINR)}</div><div class="metric-sub">${fmtD(p.rebPct,2)}% · later</div></div>
+    </div>
+    <div class="breakdown">
+      <div class="bd-row"><span class="bd-key">Bonus tier</span><span class="bd-val">${res.bonus>0?`<span class="badge badge-green">+${res.bonus}%</span>`:`<span class="badge badge-warn">no bonus</span>`}</span></div>
+      <div class="bd-row"><span class="bd-key">Total profit %</span><span class="bd-val">${fmtD(p.netPct,2)}%</span></div>
     </div>
     <div class="copy-row">
-      <button class="btn" id="cp2-beans" onclick="copyVal('${Math.round(beans)}','cp2-beans','Beans')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy beans</button>
-      <button class="btn" id="cp2-inr" onclick="copyVal('${Math.round(res.inr)}','cp2-inr','INR')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy INR</button>
+      <button class="btn" id="cp2-beans" onclick="copyVal('${Math.round(beans)}','cp2-beans','Beans')">${icon}Copy beans</button>
+      <button class="btn" id="cp2-inr" onclick="copyVal('${Math.round(res.inr)}','cp2-inr','INR')">${icon}Copy INR</button>
     </div>
     <button class="btn btn-wa" onclick="shareWA(${Math.round(res.inr)},${Math.round(beans)})"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Copy WhatsApp message</button>
   </div>`;
@@ -327,15 +385,15 @@ function copyVal(val,btnId,label){
   setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML=`<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy ${label}`;},1800);
 }
 function getTierStr(inr,netPct){
-  const{commission}=getSettings();
-  if(inr<8200)return`No bonus — full ${fmtD(commission,1)}% profit. Top up ₹${fmt(8200-inr)} more for 1.5% bonus.`;
-  if(inr<10000)return`1.5% bonus tier — ${fmtD(netPct,1)}% net profit. ₹${fmt(10000-inr)} more unlocks 2% bonus.`;
-  if(inr<25000)return`2% bonus tier — ${fmtD(netPct,1)}% net profit. ₹${fmt(25000-inr)} more unlocks 3% bonus.`;
-  return`3% bonus tier — ${fmtD(netPct,1)}% net profit. Maximum tier reached.`;
+  const f=fmtD(netPct,2);
+  if(inr<8200)return`No bonus — ${f}% profit. Top up ₹${fmt(8200-inr)} more for 1.5% bonus.`;
+  if(inr<10000)return`1.5% bonus tier — ${f}% profit. ₹${fmt(10000-inr)} more unlocks 2% bonus.`;
+  if(inr<25000)return`2% bonus tier — ${f}% profit. ₹${fmt(25000-inr)} more unlocks 3% bonus.`;
+  return`3% bonus tier — ${f}% profit. Maximum tier reached.`;
 }
 function loadHistory(){try{return JSON.parse(localStorage.getItem('sk_hist'))||[];}catch(e){return[];}}
-function addToHistory(inr,beans,profit,netPct){
-  const h=loadHistory();h.unshift({inr,beans,profit,netPct,ts:Date.now()});
+function addToHistory(inr,beans,profit,netPct,rebate){
+  const h=loadHistory();h.unshift({inr,beans,profit,netPct,rebate,ts:Date.now()});
   if(h.length>100)h.pop();
   try{localStorage.setItem('sk_hist',JSON.stringify(h));}catch(e){}
 }
@@ -348,9 +406,10 @@ function renderHistory(){
   const now=new Date();const ms=new Date(now.getFullYear(),now.getMonth(),1).getTime();
   const mtx=h.filter(x=>x.ts>=ms);
   const tINR=mtx.reduce((a,x)=>a+x.inr,0);
-  const tProfit=mtx.reduce((a,x)=>a+x.profit,0);
+  const rebOf=x=>x.rebate!==undefined?x.rebate:x.beans*costRaw()*getSettings().rebate/100;
+  const tProfit=mtx.reduce((a,x)=>a+x.profit,0);const tReb=mtx.reduce((a,x)=>a+rebOf(x),0);const tInst=tProfit-tReb;
   const tBeans=mtx.reduce((a,x)=>a+x.beans,0);
-  sb.innerHTML=`<div class="monthly-box"><div class="monthly-title">This month · ${mtx.length} transaction${mtx.length!==1?'s':''}</div><div class="monthly-grid"><div class="monthly-metric"><div class="monthly-label">Total sales</div><div class="monthly-val">₹${fmt(tINR)}</div></div><div class="monthly-metric"><div class="monthly-label">Est. profit</div><div class="monthly-val green">₹${fmt(tProfit)}</div></div><div class="monthly-metric"><div class="monthly-label">Beans issued</div><div class="monthly-val">${fmt(tBeans)}</div></div><div class="monthly-metric"><div class="monthly-label">Avg margin</div><div class="monthly-val green">${tINR>0?fmtD(tProfit/tINR*100,1):0}%</div></div></div></div>`;
+  sb.innerHTML=`<div class="monthly-box"><div class="monthly-title">This month · ${mtx.length} transaction${mtx.length!==1?'s':''}</div><div class="monthly-grid"><div class="monthly-metric"><div class="monthly-label">Total sales</div><div class="monthly-val">₹${fmt(tINR)}</div></div><div class="monthly-metric"><div class="monthly-label">Beans issued</div><div class="monthly-val">${fmt(tBeans)}</div></div><div class="monthly-metric"><div class="monthly-label">Instant profit</div><div class="monthly-val green">₹${fmt(tInst)}</div></div><div class="monthly-metric"><div class="monthly-label">Post-sale rebate (due)</div><div class="monthly-val" style="color:var(--gold)">₹${fmt(tReb)}</div></div><div class="monthly-metric"><div class="monthly-label">Total profit</div><div class="monthly-val green">₹${fmt(tProfit)}</div></div><div class="monthly-metric"><div class="monthly-label">Avg margin</div><div class="monthly-val green">${tINR>0?fmtD(tProfit/tINR*100,2):0}%</div></div></div></div>`;
   el.innerHTML=h.slice(0,30).map(x=>{
     const d=new Date(x.ts);
     const ds=d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
@@ -358,11 +417,10 @@ function renderHistory(){
   }).join('');
 }
 function renderSlabs(activeInr){
-  const{commission}=getSettings();
   const slabs=[{l:'₹0 – ₹8,199',b:0,mn:0,mx:8199},{l:'₹8,200 – ₹9,999',b:1.5,mn:8200,mx:9999},{l:'₹10,000 – ₹24,999',b:2,mn:10000,mx:24999},{l:'₹25,000+',b:3,mn:25000,mx:Infinity}];
   document.getElementById('slab-tbody').innerHTML=slabs.map(s=>{
-    const net=commission-s.b;const active=activeInr>=s.mn&&activeInr<=s.mx?'active-slab':'';
-    return`<tr class="${active}"><td>${s.l}</td><td>${s.b>0?s.b+'%':'none'}</td><td>${fmtD(net,1)}%</td></tr>`;
+    const q=slabProfit(s.b);const active=activeInr>=s.mn&&activeInr<=s.mx?'active-slab':'';
+    return`<tr class="${active}"><td>${s.l}</td><td>${s.b>0?s.b+'%':'none'}</td><td>${fmtD(q.inst,2)}%</td><td>${fmtD(q.reb,2)}%</td><td>${fmtD(q.tot,2)}%</td></tr>`;
   }).join('');
 }
 function showView(v){
@@ -380,6 +438,7 @@ function switchTab(tab){
   document.getElementById('tab-beans').classList.toggle('active',tab==='beans');
 }
 initSettings();renderSlabs(0);renderHistory();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
 </script>
 </body>
 </html>
